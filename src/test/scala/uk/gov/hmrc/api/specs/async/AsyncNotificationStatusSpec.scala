@@ -83,6 +83,34 @@ class AsyncNotificationStatusSpec extends BaseSpec {
     response.body
   }
 
+  private final case class SubmissionFlags(
+    canAmend: Option[String],
+    canCancel: Option[String],
+    isReadOnly: Option[String]
+  )
+
+  private def flagsOf(body: String): SubmissionFlags =
+    SubmissionFlags(
+      SubmissionXml.tagValue(body, "canAmend"),
+      SubmissionXml.tagValue(body, "canCancel"),
+      SubmissionXml.tagValue(body, "isReadOnly")
+    )
+
+  /** Sends an amendment (type 2) that EIS rejects synchronously: it is saved as a pending event, no notification is
+    * sent.
+    */
+  private def submitAmendmentWithoutAsyncResponse(user: TestUser, submissionId: String): String = {
+    val correlationId = newCorrelationId()
+    val amendment     =
+      AsyncPayloadBuilder
+        .build(AsyncTriggerFields(submissionId, mrn = SyncRejectedMrn))
+        .replaceFirst("<type>1</type>", "<type>2</type>")
+
+    service.submitMessageWithCorrelationId(amendment, user.token, correlationId).futureValue.status should be >= 400
+
+    correlationId
+  }
+
   /** A submission EIS rejects synchronously: it is saved as Awaiting and the stubs never send a notification. */
   private def createSubmissionWithoutAsyncResponse(user: TestUser): (String, String) = {
     val submissionId  = UUID.randomUUID().toString
@@ -345,6 +373,118 @@ class AsyncNotificationStatusSpec extends BaseSpec {
 
       statusInList(user, resolvedSubmissionId) shouldBe Some(AcceptedStatus)
       statusInList(user, awaitingSubmissionId) shouldBe Some(AwaitingStatus)
+    }
+  }
+
+  Feature("GET submission returns the canAmend, canCancel and isReadOnly flags") {
+
+    Scenario("A submission with no response cannot be amended or cancelled and is read only", AsyncNotificationTag) {
+
+      Given("a submission with no async response")
+
+      val user              = newUser()
+      val (submissionId, _) = createSubmissionWithoutAsyncResponse(user)
+
+      When("the single submission is requested")
+
+      val body = submissionBody(user, submissionId)
+
+      Then("canAmend and canCancel are false and isReadOnly is true")
+
+      flagsOf(body) shouldBe SubmissionFlags(Some("false"), Some("false"), Some("true"))
+    }
+
+    Scenario("An accepted submission can be amended and cancelled and is not read only", AsyncNotificationTag) {
+
+      Given("a submission with no async response")
+
+      val user                          = newUser()
+      val (submissionId, correlationId) = createSubmissionWithoutAsyncResponse(user)
+
+      When("an accepted notification is received")
+
+      sendNotification(user, correlationId, NotificationAccepted).status shouldBe 204
+
+      Then("canAmend and canCancel are true and isReadOnly is false")
+
+      flagsOf(submissionBody(user, submissionId)) shouldBe SubmissionFlags(Some("true"), Some("true"), Some("false"))
+    }
+
+    Scenario("A rejected submission cannot be amended or cancelled and is not read only", AsyncNotificationTag) {
+
+      Given("a submission with no async response")
+
+      val user                          = newUser()
+      val (submissionId, correlationId) = createSubmissionWithoutAsyncResponse(user)
+
+      When("a rejected notification is received")
+
+      sendNotification(user, correlationId, NotificationRejected).status shouldBe 204
+
+      Then("canAmend and canCancel are false and isReadOnly is false")
+
+      flagsOf(submissionBody(user, submissionId)) shouldBe SubmissionFlags(Some("false"), Some("false"), Some("false"))
+    }
+
+    Scenario("A diverted submission can be amended but not cancelled and is not read only", AsyncNotificationTag) {
+
+      Given("a submission with no async response")
+
+      val user                          = newUser()
+      val (submissionId, correlationId) = createSubmissionWithoutAsyncResponse(user)
+
+      When("a diversion notification is received")
+
+      sendNotification(user, correlationId, NotificationDiversion).status shouldBe 204
+
+      Then("canAmend is true, canCancel is false and isReadOnly is false")
+
+      flagsOf(submissionBody(user, submissionId)) shouldBe SubmissionFlags(Some("true"), Some("false"), Some("false"))
+    }
+
+    Scenario("An accepted submission with a pending amendment can be amended but not cancelled", AsyncNotificationTag) {
+
+      Given("an accepted submission")
+
+      val user                          = newUser()
+      val (submissionId, correlationId) = createSubmissionWithoutAsyncResponse(user)
+
+      sendNotification(user, correlationId, NotificationAccepted).status shouldBe 204
+
+      When("an amendment is submitted and no response has been received yet")
+
+      submitAmendmentWithoutAsyncResponse(user, submissionId)
+
+      Then("canAmend is true, canCancel is false and isReadOnly is false")
+
+      flagsOf(submissionBody(user, submissionId)) shouldBe SubmissionFlags(Some("true"), Some("false"), Some("false"))
+    }
+
+    Scenario(
+      "An accepted submission with a rejected amendment can be amended but not cancelled",
+      AsyncNotificationTag
+    ) {
+
+      Given("an accepted submission with a pending amendment")
+
+      val user                          = newUser()
+      val (submissionId, correlationId) = createSubmissionWithoutAsyncResponse(user)
+
+      sendNotification(user, correlationId, NotificationAccepted).status shouldBe 204
+
+      val amendmentCorrelationId = submitAmendmentWithoutAsyncResponse(user, submissionId)
+
+      When("the amendment is rejected")
+
+      sendNotification(user, amendmentCorrelationId, NotificationRejected).status shouldBe 204
+
+      Then("the status is REJECTED (4)")
+
+      SubmissionXml.tagValue(submissionBody(user, submissionId), "status") shouldBe Some(RejectedStatus)
+
+      And("canAmend is true, canCancel is false and isReadOnly is false")
+
+      flagsOf(submissionBody(user, submissionId)) shouldBe SubmissionFlags(Some("true"), Some("false"), Some("false"))
     }
   }
 }
