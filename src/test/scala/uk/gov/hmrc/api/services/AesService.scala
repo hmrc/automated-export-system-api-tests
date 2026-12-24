@@ -117,7 +117,7 @@ class AesService(client: HttpClientV2)(implicit ec: ExecutionContext) {
       )
 
     client
-      .get(URI.create(s"$baseUrl/submissions").toURL)
+      .get(URI.create(s"$baseUrl/submissionSummaries").toURL)
       .execute[HttpResponse]
   }
 
@@ -139,7 +139,7 @@ class AesService(client: HttpClientV2)(implicit ec: ExecutionContext) {
       HeaderCarrier()
 
     client
-      .get(URI.create(s"$baseUrl/submissions").toURL)
+      .get(URI.create(s"$baseUrl/submissionSummaries").toURL)
       .execute[HttpResponse]
   }
 

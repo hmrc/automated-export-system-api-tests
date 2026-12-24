@@ -105,7 +105,7 @@ class AmendSubmissionSpec extends BaseSpec with BeforeAndAfterAll {
       And("the response contains all mandatory fields")
 
       amended.body should include("<Submission>")
-      Seq("submissionId", "status", "MRN", "discrepanciesExist", "splitIndicator", "referenceNumber", "updatedAt")
+      Seq("submissionId", "status", "MRN", "discrepanciesExist", "splitIndicator", "goodsLocationCode", "updatedAt")
         .foreach(tag => withClue(s"Missing <$tag>: ")(tagValue(amended.body, tag) shouldBe defined))
 
       And("the amended details are persisted")
