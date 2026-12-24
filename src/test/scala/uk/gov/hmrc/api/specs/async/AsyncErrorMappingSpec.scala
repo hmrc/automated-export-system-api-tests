@@ -51,7 +51,8 @@ class AsyncErrorMappingSpec extends BaseSpec {
       "A field contains a value that is not permitted from the allowed list.",
       OfficeOfExitPath,
       "GB000000",
-      id => AsyncTriggerFields(id, officeOfExit = "GB000000")
+      // Temporary until the stub triggers are updated for the new GLC codelist
+      id => AsyncTriggerFields(id, goodsLocationCode = "GB000000")
     ),
     Ie917Case(
       13,
@@ -107,7 +108,8 @@ class AsyncErrorMappingSpec extends BaseSpec {
       "The value provided is not valid for the expected data type.",
       OfficeOfExitPath,
       "GB000111",
-      id => AsyncTriggerFields(id, officeOfExit = "GB000111")
+      // Temporary until the stub triggers are updated for the new GLC codelist
+      id => AsyncTriggerFields(id, goodsLocationCode = "GB000111")
     ),
     Ie917Case(
       51,
