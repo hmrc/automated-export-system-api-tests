@@ -18,7 +18,7 @@ package uk.gov.hmrc.api.specs
 package submissions
 
 import org.scalatest.BeforeAndAfterAll
-import uk.gov.hmrc.api.helpers.PayloadLoader
+import uk.gov.hmrc.api.helpers.{Ie507Fields, Ie507PayloadBuilder}
 import uk.gov.hmrc.api.models.{AuthStubEnrolment, AuthStubIdentifier, AuthStubRequest}
 
 import java.util.UUID
@@ -28,32 +28,23 @@ class GetSubmissionSpec extends BaseSpec with BeforeAndAfterAll {
   private var bearerToken: String  = _
   private var submissionId: String = _
 
+  private val expectedGlc = "GBCUBHDBHDBHD"
+
   override def beforeAll(): Unit = {
     bearerToken = service.getBearerToken.futureValue
+    submissionId = UUID.randomUUID().toString
 
-    val xml =
-      PayloadLoader.load("valid-ie507.xml")
+    val xml = Ie507PayloadBuilder.build(
+      Ie507Fields(
+        submissionId = submissionId,
+        goodsLocationCode = expectedGlc
+      )
+    )
 
     service
-      .submitMessage(
-        xml,
-        bearerToken
-      )
+      .submitMessage(xml, bearerToken)
       .futureValue
-
-    val submissionsResponse =
-      service
-        .getSubmissions(bearerToken)
-        .futureValue
-
-    submissionId = "<submissionId>(.*?)</submissionId>".r
-      .findFirstMatchIn(submissionsResponse.body)
-      .map(_.group(1))
-      .getOrElse(
-        throw new RuntimeException(
-          "No submissionId found in submissions list - cannot proceed with test setup"
-        )
-      )
+      .status shouldBe 202
   }
 
   Feature("Get Submission by SubmissionId") {
@@ -80,6 +71,10 @@ class GetSubmissionSpec extends BaseSpec with BeforeAndAfterAll {
       And("the response contains the matching submissionId")
 
       response.body should include(s"<submissionId>$submissionId</submissionId>")
+
+      And("the response contains the submitted goods location code")
+
+      response.body should include(s"<goodsLocationCode>$expectedGlc</goodsLocationCode>")
     }
 
     Scenario("Retrieving a submission with a non-existent submissionId returns 404") {

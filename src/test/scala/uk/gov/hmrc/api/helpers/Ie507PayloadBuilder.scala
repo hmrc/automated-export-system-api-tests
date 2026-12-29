@@ -21,7 +21,7 @@ import java.time.format.DateTimeFormatter
 
 final case class Ie507Fields(
   submissionId: String,
-  officeOfExit: String = "GB000051",
+  goodsLocationCode: String = "GBAULARBELGVM",
   discrepanciesExist: Int = 0,
   splitIndicator: Int = 0,
   shippingMarks: String = "MARKS123"
@@ -37,10 +37,13 @@ object Ie507PayloadBuilder {
 
   def build(fields: Ie507Fields): String =
     template
-      .replaceFirst("<submissionId>[^<]*</submissionId>", s"<submissionId>${fields.submissionId}</submissionId>")
       .replaceFirst(
-        "<referenceNumber>[^<]*</referenceNumber>",
-        s"<referenceNumber>${fields.officeOfExit}</referenceNumber>"
+        "<submissionId>[^<]*</submissionId>",
+        s"<submissionId>${fields.submissionId}</submissionId>"
+      )
+      .replaceFirst(
+        "<goodsLocationCode>[^<]*</goodsLocationCode>",
+        s"<goodsLocationCode>${fields.goodsLocationCode}</goodsLocationCode>"
       )
       .replaceFirst(
         "<discrepanciesExist>[^<]*</discrepanciesExist>",
@@ -50,7 +53,10 @@ object Ie507PayloadBuilder {
         "<splitIndicator>[^<]*</splitIndicator>",
         s"<splitIndicator>${fields.splitIndicator}</splitIndicator>"
       )
-      .replaceFirst("<shippingMarks>[^<]*</shippingMarks>", s"<shippingMarks>${fields.shippingMarks}</shippingMarks>")
+      .replaceFirst(
+        "<shippingMarks>[^<]*</shippingMarks>",
+        s"<shippingMarks>${fields.shippingMarks}</shippingMarks>"
+      )
 }
 
 object NotificationPayloadBuilder {

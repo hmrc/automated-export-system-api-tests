@@ -9,10 +9,6 @@
         <splitIndicator>0</splitIndicator>
     </ExportOperation>
 
-    <CustomsOfficeOfExitActual>
-        <referenceNumber>IEARK100</referenceNumber>
-    </CustomsOfficeOfExitActual>
-
     <GoodsShipment>
         <Consignment>
             <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -21,9 +17,7 @@
             {{TRANSPORT_EQUIPMENT_BLOCKS}}
 
             <LocationOfGoods>
-                <typeOfLocation>A</typeOfLocation>
-                <qualifierOfIdentification>B</qualifierOfIdentification>
-                <authorisationNumber>AUTH12345</authorisationNumber>
+                <goodsLocationCode>GBAULARBELGVM</goodsLocationCode>
             </LocationOfGoods>
 
             <ActiveBorderTransportMeans>

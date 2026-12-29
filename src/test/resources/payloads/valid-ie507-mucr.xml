@@ -9,9 +9,6 @@
         <splitIndicator>0</splitIndicator>
     </ExportOperation>
 
-    <CustomsOfficeOfExitActual>
-        <referenceNumber>IEARK100</referenceNumber>
-    </CustomsOfficeOfExitActual>
 
     <GoodsShipment>
         <Consignment>
@@ -22,9 +19,7 @@
             <parentUCRID>GB/000000000000-12345</parentUCRID>
 
             <LocationOfGoods>
-                <typeOfLocation>A</typeOfLocation>
-                <qualifierOfIdentification>B</qualifierOfIdentification>
-                <authorisationNumber>AUTH12345</authorisationNumber>
+                <goodsLocationCode>GBAULARBELGVM</goodsLocationCode>
             </LocationOfGoods>
 
             <ActiveBorderTransportMeans>

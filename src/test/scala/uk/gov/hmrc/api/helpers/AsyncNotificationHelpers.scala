@@ -51,7 +51,7 @@ object TestEori {
 final case class AsyncTriggerFields(
   submissionId: String,
   mrn: String = Ie507PayloadBuilder.Mrn,
-  officeOfExit: String = "GB000051",
+  goodsLocationCode: String = "GBAULARBELGVM",
   parentUcrId: Option[String] = None,
   numberOfSeals: Option[Int] = None,
   additionalIdentifier: Option[String] = None,
@@ -67,7 +67,7 @@ object AsyncPayloadBuilder {
       Ie507PayloadBuilder.build(
         Ie507Fields(
           submissionId = fields.submissionId,
-          officeOfExit = fields.officeOfExit
+          goodsLocationCode = fields.goodsLocationCode
         )
       )
 

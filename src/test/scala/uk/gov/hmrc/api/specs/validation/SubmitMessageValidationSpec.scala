@@ -132,7 +132,7 @@ class SubmitMessageValidationSpec extends BaseSpec {
       Then("the response is 415 UNSUPPORTED_MEDIA_TYPE")
       response.status                               shouldBe 415
       SubmissionXml.tagValue(response.body, "code") shouldBe Some("UNSUPPORTED_MEDIA_TYPE")
-      response.body                                   should include("Expecting xml body")
+      response.body                                   should include("The body of the request is not valid XML")
     }
 
     Scenario("A submission with Content-Type text/plain returns 415") {
@@ -146,7 +146,7 @@ class SubmitMessageValidationSpec extends BaseSpec {
       Then("the response is 415 UNSUPPORTED_MEDIA_TYPE")
       response.status                               shouldBe 415
       SubmissionXml.tagValue(response.body, "code") shouldBe Some("UNSUPPORTED_MEDIA_TYPE")
-      response.body                                   should include("Expecting xml body")
+      response.body                                   should include("The body of the request is not valid XML")
     }
 
     Scenario("A submission with a charset that is not UTF-8 returns 415") {
